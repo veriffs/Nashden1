@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Наша годовщина ❤️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(135deg,#ff758c,#ff7eb3);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 1s ease;
+}
+
+.card {
+    background:white;
+    width:90%;
+    max-width:520px;
+    padding:30px;
+    border-radius:22px;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,0.15);
+    animation:fadeIn 0.8s ease;
+}
+
+h1,h2,h3{margin-bottom:15px;}
+p{line-height:1.6;}
+button{
+    width:100%;
+    padding:14px;
+    margin-top:12px;
+    border:none;
+    border-radius:14px;
+    font-size:16px;
+    cursor:pointer;
+    background:linear-gradient(135deg,#ff5e78,#ff2f68);
+    color:white;
+    transition: all 0.3s ease;
+}
+button.secondary{background:linear-gradient(135deg,#6c63ff,#857cff);}
+button:hover{
+    transform: scale(1.05);
+    opacity:0.9;
+}
+textarea{
+    width:90%;
+    margin-top:10px;
+    padding:8px;
+    border-radius:10px;
+    resize:none;
+}
+@keyframes fadeIn{
+    from{opacity:0; transform: translateY(20px);}
+    to{opacity:1; transform: translateY(0);}
+}
+
+/* Модальное окно фильмов */
+#filmModal{
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.6);
+    justify-content:center;
+    align-items:center;
+}
+#filmContent{
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    width:90%;
+    max-width:400px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+#filmContent button{margin-top:8px;}
+
+/* Канвас для сердечек */
+#heartsCanvas{
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:1000;
+}
+</style>
+</head>
+<body>
+
+<div class="card" id="app">
+    <h1 id="secretTrigger">С нашей годовщиной ❤️</h1>
+    <p>Даже на расстоянии мы рядом.</p>
+    <button onclick="startQuestions()">Ответить на вопросы</button>
+    <button onclick="openFilmModal()">Выбрать фильм вместе 🍿</button>
+</div>
+
+<audio id="music" loop>
+    <source src="./Opium - Чужая невеста (1).mp3" type="audio/mpeg">
+</audio>
+
+<!-- Модальное окно фильмов -->
+<div id="filmModal">
+    <div id="filmContent">
+        <h2>Выберите фильм 🍿</h2>
+        <button onclick="pickMovie('Иделная зависимость')"></button>
+        <button onclick="pickMovie('До встречи с тобой')">До встречи с тобой</button>
+        <button onclick="pickMovie('500 дней лета')">500 дней лета</button>
+        <button onclick="pickMovie('P.S. Я люблю тебя')">P.S. Я люблю тебя</button>
+        <button onclick="closeFilmModal()" class="secondary">Закрыть</button>
+    </div>
+</div>
+
+<!-- Канвас для сердечек -->
+<canvas id="heartsCanvas"></canvas>
+
+<script>
+// ---------- ВОПРОСЫ ----------
+const questions = [
+  "Что тебе больше всего нравится в наших отнашениях?",
+  "Какой момент  запомнился тебе сильнее всего?",
+  "Как ты представляешь наше будущее вместе?",
+  "Какая твоя любимая привычка моего характера?",
+  "Что я могу сделать, чтобы ты улыбалась каждый день?"
+];
+
+let currentQ=0;
+let myAnswers=[];
+
+// ---------- НАЧАТЬ ВОПРОСЫ ----------
+function startQuestions(){
+    currentQ=0;
+    myAnswers=[];
+    showQuestion();
+}
+
+function showQuestion(){
+    if(currentQ>=questions.length){
+        showMyAnswers();
+        return;
+    }
+    const q = questions[currentQ];
+    app.innerHTML = `
+        <h2>Вопрос ${currentQ+1}:</h2>
+        <p>${q}</p>
+        <textarea id="answerInput" rows="3" placeholder="Введите свой ответ"></textarea>
+        <button onclick="submitAnswer()">Отправить</button>
+    `;
+}
+
+function submitAnswer(){
+    const val = document.getElementById("answerInput").value.trim();
+    if(!val) return alert("Введите ответ!");
+    myAnswers.push(val);
+    currentQ++;
+    showQuestion();
+}
+
+// ---------- ПОКАЗ СВОИХ ОТВЕТОВ + АНИМАЦИЯ СЕРДЕЧЕК ----------
+function showMyAnswers(){
+    let html = "<h2>Ваши ответы ❤️</h2>";
+    myAnswers.forEach((ans,i)=>{
+        html += `<p><strong>Вопрос:</strong> ${questions[i]}</p>`;
+        html += `<p><strong>Ваш ответ:</strong> ${ans}</p><hr>`;
+    });
+    html += `<button onclick="backToMenu()">Вернуться в меню</button>`;
+    app.innerHTML = html;
+
+    // Запускаем анимацию сердечек
+    launchHearts();
+}
+
+// ---------- ВОЗВРАТ В МЕНЮ ----------
+function backToMenu(){
+    app.innerHTML = `
+        <h1 id="secretTrigger">С нашей годовщиной ❤️</h1>
+        <p>Даже на расстоянии мы рядом.</p>
+        <button onclick="startQuestions()">Ответить на вопросы</button>
+        <button onclick="openFilmModal()">Выбрать фильм вместе 🍿</button>
+    `;
+    addSecretListener();
+}
+
+// ---------- МУЗЫКА ----------
+function playMusic(){
+    document.getElementById("music").play();
+}
+
+// ---------- СЕКРЕТНОЕ ПИСЬМО (тройной тап) ----------
+let tapCount=0;
+function addSecretListener(){
+    const trigger = document.getElementById("secretTrigger");
+    trigger.addEventListener('click', ()=>{
+        tapCount++;
+        if(tapCount===3){
+            tapCount=0;
+            startLetter();
+        }
+        setTimeout(()=>tapCount=0,1000);
+    });
+}
+
+// ---------- СЕКРЕТНОЕ ПИСЬМО с печатающимся текстом ----------
+function startLetter(){
+    const text = "Я написал это только для тебя.\nДаже если мы далеко, ты всегда в моем сердце.\nСпасибо, что ты есть у меня.\nЯ тебя люблю.\nИзвини что дядка без подарков\nНадеюсь ты всё у нас будет хорошо, я понимаю ценность подарков, но я стараюсь делать всё для нашего будушего";
+    app.innerHTML = `<h2>Секретное письмо ❤️</h2><h3 id="typing"></h3><button onclick="backToMenu()">Закрыть письмо</button>`;
+    const el = document.getElementById("typing");
+    let i=0;
+    const interval = setInterval(()=>{
+        el.innerHTML += text.charAt(i).replace("\n","<br>");
+        i++;
+        if(i>=text.length) clearInterval(interval);
+    },45);
+}
+
+addSecretListener();
+
+// ---------- ФИЛЬМЫ В МОДАЛЬНОМ ОКНЕ ----------
+function openFilmModal(){
+    document.getElementById("filmModal").style.display="flex";
+}
+function closeFilmModal(){
+    document.getElementById("filmModal").style.display="none";
+}
+function pickMovie(name){
+    const responses={
+        "Дневник памяти":"Очень трогательная история — идеально для нас ❤️",
+        "До встречи с тобой":"Будет волнующе и романтично!",
+        "500 дней лета":"Честно о любви, чтобы вспомнить наши моменты",
+        "P.S. Я люблю тебя":"Трогательно и эмоционально, как наши чувства"
+    };
+    document.getElementById("filmContent").innerHTML = `
+        <h3>Вы выбрали: ${name}</h3>
+        <p>${responses[name]}</p>
+        <button onclick="closeFilmModal()" class="secondary">Закрыть</button>
+        <button onclick="playMusic()">Включить нашу песню</button>
+    `;
+}
+
+// ---------- АНИМАЦИЯ СЕРДЕЧЕК ----------
+function launchHearts(){
+    const canvas = document.getElementById('heartsCanvas');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx = canvas.getContext('2d');
+
+    const hearts = [];
+    const colors = ['#ff5e78','#ff758c','#ff2f68','#ffb3c6'];
+
+    for(let i=0;i<50;i++){
+        hearts.push({
+            x: Math.random()*canvas.width,
+            y: Math.random()*canvas.height,
+            size: 10+Math.random()*20,
+            speed: 1+Math.random()*3,
+            color: colors[Math.floor(Math.random()*colors.length)],
+            angle: Math.random()*2*Math.PI
+        });
+    }
+
+    function draw(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        hearts.forEach(h=>{
+            h.y -= h.speed;
+            h.x += Math.sin(h.angle);
+            h.angle += 0.01;
+            if(h.y < -h.size) h.y = canvas.height + h.size;
+            ctx.beginPath();
+            const topCurveHeight = h.size * 0.3;
+            ctx.moveTo(h.x, h.y + topCurveHeight);
+            ctx.bezierCurveTo(
+                h.x, h.y,
+                h.x - h.size/2, h.y,
+                h.x - h.size/2, h.y + topCurveHeight
+            );
+            ctx.bezierCurveTo(
+                h.x - h.size/2, h.y + (h.size+topCurveHeight)/2,
+                h.x, h.y + (h.size+topCurveHeight)/2,
+                h.x, h.y + h.size
+            );
+            ctx.bezierCurveTo(
+                h.x, h.y + (h.size+topCurveHeight)/2,
+                h.x + h.size/2, h.y + (h.size+topCurveHeight)/2,
+                h.x + h.size/2, h.y + topCurveHeight
+            );
+            ctx.bezierCurveTo(
+                h.x + h.size/2, h.y,
+                h.x, h.y,
+                h.x, h.y + topCurveHeight
+            );
+            ctx.fillStyle = h.color;
+            ctx.fill();
+        });
+        requestAnimationFrame(draw);
+    }
+    draw();
+}
+</script>
+</body>
+</html>
